@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>{% block title %}Vision Academy{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="{{ url_for('index') }}" class="nav-logo">
+      <div class="logo-icon">V</div>
+      <div class="logo-text">
+        <span class="logo-main">Vision Academy</span>
+        <span class="logo-tag">Innovative Way to Successful Life</span>
+      </div>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" onclick="toggleNav()">☰</button>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint=='index' %}active{% endif %}">Home</a></li>
+      <li><a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint=='about' %}active{% endif %}">About</a></li>
+      <li><a href="{{ url_for('features') }}" class="nav-link {% if request.endpoint=='features' %}active{% endif %}">Features</a></li>
+      <li><a href="{{ url_for('contact') }}" class="nav-link {% if request.endpoint=='contact' %}active{% endif %}">Contact</a></li>
+      {% if session.user_id %}
+        {% if session.role == 'admin' %}
+          <li><a href="{{ url_for('admin_panel') }}" class="nav-link {% if request.endpoint=='admin_panel' %}active{% endif %}">Admin</a></li>
+        {% else %}
+          <li><a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}">Dashboard</a></li>
+        {% endif %}
+        <li><a href="{{ url_for('logout') }}" class="nav-btn nav-btn-outline">Logout</a></li>
+      {% else %}
+        <li><a href="{{ url_for('login') }}" class="nav-btn nav-btn-outline">Login</a></li>
+        <li><a href="{{ url_for('register') }}" class="nav-btn nav-btn-fill">Register</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">
+      {{ msg }}
+      <button onclick="this.parentElement.remove()">✕</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<!-- PAGE CONTENT -->
+{% block content %}{% endblock %}
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-logo">
+          <div class="logo-icon small">V</div>
+          <span>Vision Academy</span>
+        </div>
+        <p class="footer-desc">Innovative Way to Successful Life. Nurturing young minds from Nursery to HSC with excellence.</p>
+        <p class="footer-contact-line">📞 8850938837 / 8850928963 / 7506400806</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('index') }}">Home</a></li>
+          <li><a href="{{ url_for('about') }}">About Us</a></li>
+          <li><a href="{{ url_for('features') }}">Features</a></li>
+          <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Programs</h4>
+        <ul class="footer-links">
+          <li><a href="#">Nursery to 7th</a></li>
+          <li><a href="#">8th to 10th (SSC)</a></li>
+          <li><a href="#">11th & 12th Science</a></li>
+          <li><a href="#">11th & 12th Commerce</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Address</h4>
+        <p class="footer-addr">Office: 24/A Taware Chawl, D.P. Wadi, Ghodapdev, Mumbai - 33</p>
+        <p class="footer-addr">Class: 1&2/121 Badawala Building, D.P. Wadi, Ghodapdev, Mumbai - 33</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 Vision Academy. All rights reserved. | Prakash Sakure Sir</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+function toggleNav() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

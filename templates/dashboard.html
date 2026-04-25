@@ -1,0 +1,473 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Vision Academy{% endblock %}
+
+{% block content %}
+<section class="dash-page">
+  <div class="dash-topbar">
+    <div class="container">
+      <div class="dash-topbar-inner">
+        <div>
+          <h1 class="dash-title">Dashboard</h1>
+          <p class="dash-sub">Welcome back, <strong>{{ session.name }}</strong> 👋</p>
+        </div>
+        <div class="dash-topbar-actions">
+          <button class="btn-primary" onclick="openModal('addStudentModal')">+ Add Student</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container dash-container">
+
+    <!-- STAT CARDS -->
+    <div class="dash-stats">
+      <div class="dstat-card blue">
+        <div class="dstat-icon">👨‍🎓</div>
+        <div class="dstat-body">
+          <div class="dstat-num">{{ total_students }}</div>
+          <div class="dstat-lbl">Total Students</div>
+        </div>
+      </div>
+      <div class="dstat-card green">
+        <div class="dstat-icon">✅</div>
+        <div class="dstat-body">
+          <div class="dstat-num">{{ active_students }}</div>
+          <div class="dstat-lbl">Active</div>
+        </div>
+      </div>
+      <div class="dstat-card orange">
+        <div class="dstat-icon">📝</div>
+        <div class="dstat-body">
+          <div class="dstat-num">{{ pending_hw }}</div>
+          <div class="dstat-lbl">Pending HW</div>
+        </div>
+      </div>
+      <div class="dstat-card purple">
+        <div class="dstat-icon">📋</div>
+        <div class="dstat-body">
+          <div class="dstat-num">{{ total_tests }}</div>
+          <div class="dstat-lbl">Tests Scheduled</div>
+        </div>
+      </div>
+      <div class="dstat-card teal">
+        <div class="dstat-icon">💰</div>
+        <div class="dstat-body">
+          <div class="dstat-num">₹{{ paid_fee|int }}</div>
+          <div class="dstat-lbl">Fee Collected</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="dash-charts-row">
+      <div class="dash-card">
+        <div class="dash-card-head">
+          <h3>Students by Standard</h3>
+        </div>
+        <div class="chart-box">
+          <canvas id="stdChart"></canvas>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-head">
+          <h3>Fee Summary</h3>
+        </div>
+        <div class="fee-summary-box">
+          <div class="fee-arc-wrap">
+            <canvas id="feeChart"></canvas>
+          </div>
+          <div class="fee-legend">
+            <div class="fl-item">
+              <span class="fl-dot collected"></span>
+              <div><strong>₹{{ paid_fee|int }}</strong><br><small>Collected</small></div>
+            </div>
+            <div class="fl-item">
+              <span class="fl-dot pending"></span>
+              <div><strong>₹{{ (total_fee - paid_fee)|int }}</strong><br><small>Pending</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="dash-tabs">
+      <button class="dtab active" onclick="switchTab('students', this)">👨‍🎓 Students ({{ total_students }})</button>
+      <button class="dtab" onclick="switchTab('homework', this)" id="homework-tab">📝 Homework</button>
+      <button class="dtab" onclick="switchTab('tests', this)" id="tests-tab">📋 Tests</button>
+    </div>
+
+    <!-- STUDENTS TAB -->
+    <div id="tab-students" class="tab-content active">
+      <div class="dash-card">
+        <div class="dash-card-head">
+          <h3>All Students</h3>
+          <button class="btn-primary sm" onclick="openModal('addStudentModal')">+ Add</button>
+        </div>
+        {% if students %}
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead>
+              <tr><th>#</th><th>Name</th><th>Standard</th><th>Medium</th><th>Subject</th><th>Parent</th><th>Phone</th><th>Fee Paid</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {% for s in students %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ s.name }}</strong></td>
+                <td><span class="std-badge">{{ s.standard }}</span></td>
+                <td>{{ s.medium }}</td>
+                <td>{{ s.subject }}</td>
+                <td>{{ s.parent_name or '—' }}</td>
+                <td>{{ s.phone or '—' }}</td>
+                <td>₹{{ s.fee_paid|int }} / ₹{{ s.fee_total|int }}</td>
+                <td><span class="status-dot {{ s.status|lower }}">{{ s.status }}</span></td>
+                <td class="action-btns">
+                  <button class="btn-icon-edit" onclick="openEditStudent({{ s.id }}, '{{ s.name|e }}','{{ s.standard }}','{{ s.medium }}','{{ s.subject }}','{{ s.parent_name or '' }}','{{ s.phone or '' }}',{{ s.fee_paid }},{{ s.fee_total }},'{{ s.status }}')">✏</button>
+                  <form method="POST" action="{{ url_for('delete_student', sid=s.id) }}" style="display:inline" onsubmit="return confirm('Delete {{ s.name }}?')">
+                    <button type="submit" class="btn-icon-del">✕</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <p>🎓 No students yet. <button class="link-btn" onclick="openModal('addStudentModal')">Add your first student →</button></p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- HOMEWORK TAB -->
+    <div id="tab-homework" class="tab-content" id="homework">
+      <div class="dash-card">
+        <div class="dash-card-head">
+          <h3>Homework Assignments</h3>
+          <button class="btn-primary sm" onclick="openModal('addHWModal')">+ Assign</button>
+        </div>
+        {% if homework %}
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead><tr><th>#</th><th>Title</th><th>Standard</th><th>Subject</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              {% for h in homework %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ h.title }}</strong><br><small class="muted">{{ h.description[:60] if h.description else '' }}</small></td>
+                <td><span class="std-badge">{{ h.standard }}</span></td>
+                <td>{{ h.subject }}</td>
+                <td>{{ h.due_date or '—' }}</td>
+                <td><span class="hw-status {{ h.status|lower|replace(' ','-') }}">{{ h.status }}</span></td>
+                <td>
+                  <form method="POST" action="{{ url_for('delete_homework', hid=h.id) }}" style="display:inline" onsubmit="return confirm('Delete?')">
+                    <button type="submit" class="btn-icon-del">✕</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <p>📝 No homework assigned yet. <button class="link-btn" onclick="openModal('addHWModal')">Assign homework →</button></p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- TESTS TAB -->
+    <div id="tab-tests" class="tab-content">
+      <div class="dash-card">
+        <div class="dash-card-head">
+          <h3>Scheduled Tests</h3>
+          <button class="btn-primary sm" onclick="openModal('addTestModal')">+ Schedule</button>
+        </div>
+        {% if tests %}
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead><tr><th>#</th><th>Test Name</th><th>Standard</th><th>Subject</th><th>Total Marks</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody>
+              {% for t in tests %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ t.test_name }}</strong></td>
+                <td><span class="std-badge">{{ t.standard }}</span></td>
+                <td>{{ t.subject }}</td>
+                <td>{{ t.total_marks }}</td>
+                <td>{{ t.test_date or '—' }}</td>
+                <td>
+                  <form method="POST" action="{{ url_for('delete_test', tid=t.id) }}" style="display:inline" onsubmit="return confirm('Delete?')">
+                    <button type="submit" class="btn-icon-del">✕</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <p>📋 No tests scheduled. <button class="link-btn" onclick="openModal('addTestModal')">Schedule a test →</button></p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div><!-- end container -->
+</section>
+
+<!-- ── MODALS ── -->
+
+<!-- Add Student -->
+<div class="modal-overlay" id="addStudentModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-hd"><h3>Add New Student</h3><button onclick="closeModal('addStudentModal')">✕</button></div>
+    <form method="POST" action="{{ url_for('add_student') }}">
+      <div class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group"><label>Student Name *</label><input name="name" required placeholder="Full name"></div>
+          <div class="form-group"><label>Standard *</label>
+            <select name="standard" required>
+              <option value="">Select</option>
+              {% for s in ['Nursery','KG','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th','11th','12th'] %}
+              <option>{{ s }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Medium *</label>
+            <select name="medium" required>
+              <option>English</option><option>Marathi</option><option>Semi-English</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Subject *</label>
+            <select name="subject" required>
+              <option value="">Select</option>
+              {% for sub in ['All Subjects','Mathematics','Science','English','Marathi','Hindi','History','Geography','Physics','Chemistry','Biology','Commerce','Accounts','Economics'] %}
+              <option>{{ sub }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Parent Name</label><input name="parent_name" placeholder="Parent/Guardian name"></div>
+          <div class="form-group"><label>Phone</label><input name="phone" placeholder="Contact number"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Fee Paid (₹)</label><input name="fee_paid" type="number" min="0" step="0.01" value="0"></div>
+          <div class="form-group"><label>Total Fee (₹)</label><input name="fee_total" type="number" min="0" step="0.01" value="0"></div>
+        </div>
+        <div class="form-group"><label>Status</label>
+          <select name="status"><option>Active</option><option>Inactive</option></select>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button type="button" class="btn-secondary" onclick="closeModal('addStudentModal')">Cancel</button>
+        <button type="submit" class="btn-primary">Add Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Student -->
+<div class="modal-overlay" id="editStudentModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-hd"><h3>Edit Student</h3><button onclick="closeModal('editStudentModal')">✕</button></div>
+    <form method="POST" id="editStudentForm">
+      <div class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group"><label>Student Name *</label><input id="es_name" name="name" required></div>
+          <div class="form-group"><label>Standard *</label>
+            <select id="es_standard" name="standard" required>
+              {% for s in ['Nursery','KG','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th','11th','12th'] %}
+              <option>{{ s }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Medium</label>
+            <select id="es_medium" name="medium">
+              <option>English</option><option>Marathi</option><option>Semi-English</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Subject</label>
+            <select id="es_subject" name="subject">
+              {% for sub in ['All Subjects','Mathematics','Science','English','Marathi','Hindi','History','Geography','Physics','Chemistry','Biology','Commerce','Accounts','Economics'] %}
+              <option>{{ sub }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Parent Name</label><input id="es_parent" name="parent_name"></div>
+          <div class="form-group"><label>Phone</label><input id="es_phone" name="phone"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Fee Paid (₹)</label><input id="es_fee_paid" name="fee_paid" type="number" min="0" step="0.01"></div>
+          <div class="form-group"><label>Total Fee (₹)</label><input id="es_fee_total" name="fee_total" type="number" min="0" step="0.01"></div>
+        </div>
+        <div class="form-group"><label>Status</label>
+          <select id="es_status" name="status"><option>Active</option><option>Inactive</option></select>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button type="button" class="btn-secondary" onclick="closeModal('editStudentModal')">Cancel</button>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Homework -->
+<div class="modal-overlay" id="addHWModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-hd"><h3>Assign Homework</h3><button onclick="closeModal('addHWModal')">✕</button></div>
+    <form method="POST" action="{{ url_for('add_homework') }}">
+      <div class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group"><label>Standard *</label>
+            <select name="standard" required>
+              <option value="">Select</option>
+              {% for s in ['Nursery','KG','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th','11th','12th'] %}
+              <option>{{ s }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group"><label>Subject *</label>
+            <select name="subject" required>
+              <option value="">Select</option>
+              {% for sub in ['Mathematics','Science','English','Marathi','Hindi','History','Geography','Physics','Chemistry','Biology','Commerce','Accounts','Economics'] %}
+              <option>{{ sub }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Homework Title *</label><input name="title" required placeholder="e.g. Chapter 3 Exercise"></div>
+        <div class="form-group"><label>Description</label><textarea name="description" rows="3" placeholder="Additional details..."></textarea></div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Due Date</label><input name="due_date" type="date"></div>
+          <div class="form-group"><label>Status</label>
+            <select name="status"><option>Pending</option><option>Completed</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button type="button" class="btn-secondary" onclick="closeModal('addHWModal')">Cancel</button>
+        <button type="submit" class="btn-primary">Assign</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Test -->
+<div class="modal-overlay" id="addTestModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-hd"><h3>Schedule Test</h3><button onclick="closeModal('addTestModal')">✕</button></div>
+    <form method="POST" action="{{ url_for('add_test') }}">
+      <div class="modal-body">
+        <div class="form-group"><label>Test Name *</label><input name="test_name" required placeholder="e.g. Monthly Test - October"></div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Standard *</label>
+            <select name="standard" required>
+              <option value="">Select</option>
+              {% for s in ['Nursery','KG','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th','11th','12th'] %}
+              <option>{{ s }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group"><label>Subject *</label>
+            <select name="subject" required>
+              <option value="">Select</option>
+              {% for sub in ['Mathematics','Science','English','Marathi','Hindi','History','Geography','Physics','Chemistry','Biology','Commerce','Accounts','Economics','All Subjects'] %}
+              <option>{{ sub }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Total Marks</label><input name="total_marks" type="number" min="1" value="100"></div>
+          <div class="form-group"><label>Test Date</label><input name="test_date" type="date"></div>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button type="button" class="btn-secondary" onclick="closeModal('addTestModal')">Cancel</button>
+        <button type="submit" class="btn-primary">Schedule</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Charts
+const stdData = {{ std_counts | tojson }};
+const labels = Object.keys(stdData);
+const values = Object.values(stdData);
+const COLORS = ['#4776e6','#11998e','#f7971e','#ee0979','#7f00ff','#f7c948','#56ab2f','#a8c0ff'];
+
+if (labels.length) {
+  new Chart(document.getElementById('stdChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ data: values, backgroundColor: COLORS, borderRadius: 6, borderSkipped: false }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#888' }, grid: { color: '#f0f0f0' } },
+        y: { ticks: { color: '#888', stepSize: 1 }, grid: { color: '#f0f0f0' } }
+      }
+    }
+  });
+}
+
+const totalFee = {{ total_fee }};
+const paidFee = {{ paid_fee }};
+const pendingFee = totalFee - paidFee;
+new Chart(document.getElementById('feeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Collected', 'Pending'],
+    datasets: [{ data: [paidFee || 0, pendingFee > 0 ? pendingFee : (totalFee === 0 ? 1 : 0)], backgroundColor: ['#11998e','#f7971e'], borderWidth: 0 }]
+  },
+  options: { plugins: { legend: { display: false } }, cutout: '70%' }
+});
+
+// Tabs
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.dtab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Modals
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
+});
+
+function openEditStudent(id, name, standard, medium, subject, parent_name, phone, fee_paid, fee_total, status) {
+  document.getElementById('editStudentForm').action = '/edit_student/' + id;
+  document.getElementById('es_name').value = name;
+  setSelect('es_standard', standard);
+  setSelect('es_medium', medium);
+  setSelect('es_subject', subject);
+  document.getElementById('es_parent').value = parent_name;
+  document.getElementById('es_phone').value = phone;
+  document.getElementById('es_fee_paid').value = fee_paid;
+  document.getElementById('es_fee_total').value = fee_total;
+  setSelect('es_status', status);
+  openModal('editStudentModal');
+}
+function setSelect(id, val) {
+  const el = document.getElementById(id);
+  for (let o of el.options) if (o.value === val) { o.selected = true; break; }
+}
+
+// Auto-open hw/test tabs from URL hash
+if (location.hash === '#homework') switchTab('homework', document.querySelector('[onclick*="homework"]'));
+if (location.hash === '#tests') switchTab('tests', document.querySelector('[onclick*="tests"]'));
+</script>
+{% endblock %}

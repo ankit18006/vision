@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Login — Vision Academy{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="auth-split-left">
+    <div class="auth-left-content">
+      <div class="auth-logo-big">V</div>
+      <h2>Vision Academy</h2>
+      <p>"Innovative Way to Successful Life"</p>
+      <div class="auth-features-list">
+        <div class="afl-item">📚 Student Management</div>
+        <div class="afl-item">📝 Homework Tracking</div>
+        <div class="afl-item">📋 Test Scheduling</div>
+        <div class="afl-item">📊 Performance Analytics</div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-split-right">
+    <div class="auth-form-box">
+      <div class="auth-form-header">
+        <h2>Welcome Back</h2>
+        <p>Login to your Vision Academy account</p>
+      </div>
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" placeholder="your@email.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-primary w-full mt-sm">Login →</button>
+      </form>
+      <p class="auth-switch">Don't have an account? <a href="{{ url_for('register') }}">Register here</a></p>
+      <p class="auth-switch"><a href="{{ url_for('index') }}">← Back to Home</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

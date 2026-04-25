@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Register — Vision Academy{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="auth-split-left">
+    <div class="auth-left-content">
+      <div class="auth-logo-big">V</div>
+      <h2>Join Vision Academy</h2>
+      <p>Create your free teacher account and start managing students today.</p>
+      <div class="auth-features-list">
+        <div class="afl-item">✓ Free to register</div>
+        <div class="afl-item">✓ Manage unlimited students</div>
+        <div class="afl-item">✓ Assign homework & tests</div>
+        <div class="afl-item">✓ Track results & fees</div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-split-right">
+    <div class="auth-form-box">
+      <div class="auth-form-header">
+        <h2>Create Account</h2>
+        <p>Join the Vision Academy management system</p>
+      </div>
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" placeholder="Your full name" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" placeholder="your@email.com" required>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Min 6 chars" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password" placeholder="Repeat password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary w-full mt-sm">Create Account →</button>
+      </form>
+      <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Login here</a></p>
+      <p class="auth-switch"><a href="{{ url_for('index') }}">← Back to Home</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

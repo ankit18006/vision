@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Features — Vision Academy{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-content">
+      <div class="section-tag">Features</div>
+      <h1>Everything You Need to Succeed</h1>
+      <p>Comprehensive tools and systems designed to support students, teachers, and parents.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="features-big-grid">
+
+      <div class="feat-big-card" style="--fc:#f7971e">
+        <div class="fbc-icon">👨‍🎓</div>
+        <h3>Student Management</h3>
+        <p>Complete student profiles with personal details, standard, medium, subject and fee tracking. Easily add, edit and manage all enrolled students in one place.</p>
+        <ul class="feat-list">
+          <li>Student registration & profiles</li>
+          <li>Standard & subject tracking</li>
+          <li>Fee payment management</li>
+          <li>Active / inactive status</li>
+        </ul>
+      </div>
+
+      <div class="feat-big-card" style="--fc:#11998e">
+        <div class="fbc-icon">📝</div>
+        <h3>Homework System</h3>
+        <p>Assign and track homework for different standards and subjects. Monitor completion status and set due dates to keep students on track.</p>
+        <ul class="feat-list">
+          <li>Assign homework by standard</li>
+          <li>Set due dates</li>
+          <li>Track pending / completed</li>
+          <li>Subject-wise organization</li>
+        </ul>
+      </div>
+
+      <div class="feat-big-card" style="--fc:#ee0979">
+        <div class="fbc-icon">📋</div>
+        <h3>Test Management</h3>
+        <p>Schedule tests for any standard and subject. Record total marks, test dates and manage the entire examination calendar efficiently.</p>
+        <ul class="feat-list">
+          <li>Schedule tests by date</li>
+          <li>Set total marks</li>
+          <li>Standard & subject filters</li>
+          <li>Test history records</li>
+        </ul>
+      </div>
+
+      <div class="feat-big-card" style="--fc:#4776e6">
+        <div class="fbc-icon">📊</div>
+        <h3>Analytics Dashboard</h3>
+        <p>Visual charts and statistics giving you a clear overview of enrollment, homework completion, test schedules and fee collection at a glance.</p>
+        <ul class="feat-list">
+          <li>Student distribution charts</li>
+          <li>Fee collection overview</li>
+          <li>Homework & test stats</li>
+          <li>Real-time data</li>
+        </ul>
+      </div>
+
+      <div class="feat-big-card" style="--fc:#7f00ff">
+        <div class="fbc-icon">🔐</div>
+        <h3>Secure Access</h3>
+        <p>Role-based authentication system with separate Admin and Teacher logins. Secure password hashing ensures your data stays protected.</p>
+        <ul class="feat-list">
+          <li>Admin &amp; user roles</li>
+          <li>Password hashing</li>
+          <li>Session management</li>
+          <li>Protected routes</li>
+        </ul>
+      </div>
+
+      <div class="feat-big-card" style="--fc:#f7971e">
+        <div class="fbc-icon">📱</div>
+        <h3>Responsive Design</h3>
+        <p>Fully responsive website that works seamlessly on desktops, tablets and mobile phones. Access from anywhere, anytime.</p>
+        <ul class="feat-list">
+          <li>Mobile friendly</li>
+          <li>Fast loading</li>
+          <li>Modern UI/UX</li>
+          <li>Cross-browser support</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section bg-tint">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-tag">Our Academic Features</div>
+      <h2 class="section-title">What Makes Us Special</h2>
+    </div>
+    <div class="special-grid">
+      <div class="special-item">
+        <span class="sp-emoji">📅</span>
+        <strong>Regular Weekly Test Series</strong>
+        <p>Consistent testing keeps students sharp and ready</p>
+      </div>
+      <div class="special-item">
+        <span class="sp-emoji">🎯</span>
+        <strong>Result Oriented Study</strong>
+        <p>Every technique is chosen to maximise results</p>
+      </div>
+      <div class="special-item">
+        <span class="sp-emoji">❓</span>
+        <strong>Doubt Solving Lectures</strong>
+        <p>Dedicated sessions to clear all doubts</p>
+      </div>
+      <div class="special-item">
+        <span class="sp-emoji">👁</span>
+        <strong>Individual Attention</strong>
+        <p>Personal care for every student's growth</p>
+      </div>
+      <div class="special-item">
+        <span class="sp-emoji">⚽</span>
+        <strong>Sports &amp; Picnic</strong>
+        <p>Balanced development beyond academics</p>
+      </div>
+      <div class="special-item">
+        <span class="sp-emoji">🗣</span>
+        <strong>Both Mediums</strong>
+        <p>English &amp; Marathi medium instruction</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container cta-inner">
+    <div>
+      <h2>Ready to experience these features?</h2>
+      <p>Create a free account and start managing your students today.</p>
+    </div>
+    <div class="cta-actions">
+      <a href="{{ url_for('register') }}" class="btn-cta-fill">Get Started Free →</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

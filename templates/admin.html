@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — Vision Academy{% endblock %}
+
+{% block content %}
+<section class="dash-page">
+  <div class="dash-topbar admin-topbar">
+    <div class="container">
+      <div class="dash-topbar-inner">
+        <div>
+          <h1 class="dash-title">⬡ Admin Panel</h1>
+          <p class="dash-sub">Complete system overview — <strong>{{ session.name }}</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container dash-container">
+
+    <!-- ADMIN STATS -->
+    <div class="dash-stats">
+      <div class="dstat-card blue">
+        <div class="dstat-icon">👥</div>
+        <div class="dstat-body">
+          <div class="dstat-num">{{ total_users }}</div>
+          <div class="dstat-lbl">Total Users</div>
+        </div>
+      </div>
+      <div class="dstat-card green">
+        <div class="dstat-icon">👨‍🎓</div>
+        <div class="dstat-body">
+          <div class="dstat-num">{{ total_students }}</div>
+          <div class="dstat-lbl">Students</div>
+        </div>
+      </div>
+      <div class="dstat-card orange">
+        <div class="dstat-icon">✅</div>
+        <div class="dstat-body">
+          <div class="dstat-num">{{ active_students }}</div>
+          <div class="dstat-lbl">Active</div>
+        </div>
+      </div>
+      <div class="dstat-card purple">
+        <div class="dstat-icon">📝</div>
+        <div class="dstat-body">
+          <div class="dstat-num">{{ total_hw }}</div>
+          <div class="dstat-lbl">Homework</div>
+        </div>
+      </div>
+      <div class="dstat-card teal">
+        <div class="dstat-icon">✉</div>
+        <div class="dstat-body">
+          <div class="dstat-num">{{ total_contacts }}</div>
+          <div class="dstat-lbl">Enquiries</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="dash-charts-row">
+      <div class="dash-card">
+        <div class="dash-card-head"><h3>Students by Standard</h3></div>
+        <div class="chart-box"><canvas id="aStdChart"></canvas></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-head"><h3>Students by Medium</h3></div>
+        <div class="chart-box"><canvas id="aMedChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="dash-tabs">
+      <button class="dtab active" onclick="switchTab('users', this)">👥 Users ({{ total_users }})</button>
+      <button class="dtab" onclick="switchTab('astudents', this)">👨‍🎓 Students ({{ total_students }})</button>
+      <button class="dtab" onclick="switchTab('ahomework', this)">📝 Homework ({{ total_hw }})</button>
+      <button class="dtab" onclick="switchTab('acontacts', this)">✉ Enquiries ({{ total_contacts }})</button>
+    </div>
+
+    <!-- USERS -->
+    <div id="tab-users" class="tab-content active">
+      <div class="dash-card">
+        <div class="dash-card-head"><h3>All Registered Users</h3></div>
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for u in users %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ u.name }}</strong></td>
+                <td>{{ u.email }}</td>
+                <td><span class="role-badge {{ u.role }}">{{ u.role|upper }}</span></td>
+                <td>{{ u.created_at[:10] }}</td>
+                <td>
+                  {% if u.role != 'admin' %}
+                  <form method="POST" action="{{ url_for('delete_user', uid=u.id) }}" style="display:inline" onsubmit="return confirm('Delete {{ u.name }} and all their data?')">
+                    <button type="submit" class="btn-icon-del">✕ Delete</button>
+                  </form>
+                  {% else %}
+                  <span class="muted-sm">Protected</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div id="tab-astudents" class="tab-content">
+      <div class="dash-card">
+        <div class="dash-card-head"><h3>All Students (System-wide)</h3></div>
+        {% if students %}
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead><tr><th>#</th><th>Name</th><th>Teacher</th><th>Standard</th><th>Medium</th><th>Subject</th><th>Phone</th><th>Fee</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for s in students %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ s.name }}</strong></td>
+                <td><small>{{ s.teacher_name }}</small></td>
+                <td><span class="std-badge">{{ s.standard }}</span></td>
+                <td>{{ s.medium }}</td>
+                <td>{{ s.subject }}</td>
+                <td>{{ s.phone or '—' }}</td>
+                <td>₹{{ s.fee_paid|int }}/₹{{ s.fee_total|int }}</td>
+                <td><span class="status-dot {{ s.status|lower }}">{{ s.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>No students yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- HOMEWORK -->
+    <div id="tab-ahomework" class="tab-content">
+      <div class="dash-card">
+        <div class="dash-card-head"><h3>All Homework Assignments</h3></div>
+        {% if homework %}
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead><tr><th>#</th><th>Title</th><th>Teacher</th><th>Standard</th><th>Subject</th><th>Due</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for h in homework %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ h.title }}</strong></td>
+                <td><small>{{ h.teacher_name }}</small></td>
+                <td><span class="std-badge">{{ h.standard }}</span></td>
+                <td>{{ h.subject }}</td>
+                <td>{{ h.due_date or '—' }}</td>
+                <td><span class="hw-status {{ h.status|lower|replace(' ','-') }}">{{ h.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>No homework assigned yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div id="tab-acontacts" class="tab-content">
+      <div class="dash-card">
+        <div class="dash-card-head"><h3>Enquiry / Contact Messages</h3></div>
+        {% if contacts %}
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Message</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for c in contacts %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ c.name }}</strong></td>
+                <td>{{ c.email }}</td>
+                <td>{{ c.phone or '—' }}</td>
+                <td><span title="{{ c.message }}">{{ c.message[:60] }}{% if c.message|length > 60 %}…{% endif %}</span></td>
+                <td>{{ c.created_at[:10] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><p>No enquiries yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const COLORS = ['#4776e6','#11998e','#f7971e','#ee0979','#7f00ff','#f7c948','#56ab2f','#a8c0ff','#ff6b6b','#ffd93d'];
+
+function makeChart(id, type, data) {
+  const labels = Object.keys(data);
+  const values = Object.values(data);
+  if (!labels.length) return;
+  new Chart(document.getElementById(id), {
+    type,
+    data: {
+      labels,
+      datasets: [{ data: values, backgroundColor: COLORS, borderRadius: type==='bar'?6:0, borderWidth: type==='doughnut'?0:undefined }]
+    },
+    options: {
+      plugins: { legend: { position: type==='doughnut'?'right':'top', labels:{ color:'#555', font:{size:11}} } },
+      scales: type==='bar' ? {
+        x: { ticks:{color:'#888'}, grid:{color:'#f0f0f0'} },
+        y: { ticks:{color:'#888', stepSize:1}, grid:{color:'#f0f0f0'} }
+      } : undefined,
+      cutout: type==='doughnut'?'60%':undefined
+    }
+  });
+}
+
+makeChart('aStdChart', 'bar',      {{ std_counts    | tojson }});
+makeChart('aMedChart', 'doughnut', {{ medium_counts | tojson }});
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.dtab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+{% endblock %}

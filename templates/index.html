@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}Vision Academy — Home{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-shapes">
+    <div class="shape s1"></div>
+    <div class="shape s2"></div>
+    <div class="shape s3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">🎓 Admissions Open 2024</div>
+    <h1 class="hero-title">
+      Empowering Students<br>
+      <span class="hero-highlight">From Nursery to HSC</span>
+    </h1>
+    <p class="hero-sub">Innovative way to successful life — English & Marathi medium education for Std. Nursery to 12th. Expert teachers, proven results.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn-hero-primary">Enroll Now</a>
+      <a href="{{ url_for('about') }}" class="btn-hero-secondary">Learn More →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><span class="hstat-num">500+</span><span class="hstat-lbl">Students</span></div>
+      <div class="hstat-div"></div>
+      <div class="hstat"><span class="hstat-num">15+</span><span class="hstat-lbl">Years Exp.</span></div>
+      <div class="hstat-div"></div>
+      <div class="hstat"><span class="hstat-num">Std. 1–12</span><span class="hstat-lbl">All Classes</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card-float hc1">
+      <span class="hc-emoji">📚</span>
+      <span>Daily Homework</span>
+    </div>
+    <div class="hero-card-float hc2">
+      <span class="hc-emoji">🏆</span>
+      <span>Weekly Tests</span>
+    </div>
+    <div class="hero-card-float hc3">
+      <span class="hc-emoji">📊</span>
+      <span>Result Tracking</span>
+    </div>
+    <div class="hero-circle">
+      <div class="hero-circle-inner">
+        <div class="hero-logo-big">V</div>
+        <p>Vision<br>Academy</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-track">
+    <span>🎓 Admissions Open for 11th &amp; 12th (Science &amp; Commerce)</span>
+    <span>📅 Batch Started — Regular Lectures for Std 8th to 10th</span>
+    <span>💰 Combo Pack — Save up to ₹12,000/-</span>
+    <span>📞 Contact: 8850938837</span>
+    <span>🏫 English &amp; Marathi Medium Available</span>
+    <span>🎓 Admissions Open for 11th &amp; 12th (Science &amp; Commerce)</span>
+    <span>📅 Batch Started — Regular Lectures for Std 8th to 10th</span>
+    <span>💰 Combo Pack — Save up to ₹12,000/-</span>
+    <span>📞 Contact: 8850938837</span>
+    <span>🏫 English &amp; Marathi Medium Available</span>
+  </div>
+</div>
+
+<!-- PROGRAMS -->
+<section class="section programs-section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-tag">Our Programs</div>
+      <h2 class="section-title">Classes We Offer</h2>
+      <p class="section-sub">Quality education for every stage of your child's academic journey</p>
+    </div>
+    <div class="programs-grid">
+      <div class="program-card" style="--clr:#f7971e">
+        <div class="prog-icon">🌱</div>
+        <h3>Nursery to 7th</h3>
+        <p>Strong foundational education with focus on basic concepts, reading, writing and numeracy skills.</p>
+        <div class="prog-tag">Foundation</div>
+      </div>
+      <div class="program-card" style="--clr:#11998e">
+        <div class="prog-icon">📘</div>
+        <h3>8th to 10th (SSC)</h3>
+        <p>Comprehensive SSC preparation with English &amp; Marathi medium. Regular tests &amp; doubt sessions.</p>
+        <div class="prog-tag">SSC Board</div>
+      </div>
+      <div class="program-card" style="--clr:#ee0979">
+        <div class="prog-icon">🔬</div>
+        <h3>11th &amp; 12th Science</h3>
+        <p>PCM &amp; PCB streams with expert faculty. Special focus on HSC &amp; competitive entrance exams.</p>
+        <div class="prog-tag">HSC Science</div>
+      </div>
+      <div class="program-card" style="--clr:#4776e6">
+        <div class="prog-icon">💼</div>
+        <h3>11th &amp; 12th Commerce</h3>
+        <p>Accounts, Economics, OCM &amp; more with practical approach and exam-oriented study material.</p>
+        <div class="prog-tag">HSC Commerce</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY VISION -->
+<section class="section why-section">
+  <div class="container">
+    <div class="why-grid">
+      <div class="why-visual">
+        <div class="why-big-box">
+          <div class="why-stat-big">
+            <span class="wsb-num">98%</span>
+            <span class="wsb-lbl">Pass Rate</span>
+          </div>
+          <div class="why-feature-pills">
+            <span class="pill">📝 Weekly Tests</span>
+            <span class="pill">🎯 Result Oriented</span>
+            <span class="pill">👨‍🏫 Expert Teachers</span>
+            <span class="pill">🏃 Sports & Picnic</span>
+          </div>
+        </div>
+      </div>
+      <div class="why-content">
+        <div class="section-tag">Why Choose Us</div>
+        <h2 class="section-title">The Vision Academy Difference</h2>
+        <p class="why-desc">Led by <strong>Prakash Sakure Sir</strong>, Vision Academy has been transforming student lives with a unique combination of structured learning and personal attention.</p>
+        <div class="why-features">
+          <div class="why-feat">
+            <div class="wf-icon">✓</div>
+            <div><strong>Regular Weekly Test Series</strong> — Track progress every week</div>
+          </div>
+          <div class="why-feat">
+            <div class="wf-icon">✓</div>
+            <div><strong>Result Oriented Study Methods</strong> — Proven techniques</div>
+          </div>
+          <div class="why-feat">
+            <div class="wf-icon">✓</div>
+            <div><strong>Doubt Solving Lectures</strong> — No question left unanswered</div>
+          </div>
+          <div class="why-feat">
+            <div class="wf-icon">✓</div>
+            <div><strong>Individual Attention</strong> — Every student matters</div>
+          </div>
+          <div class="why-feat">
+            <div class="wf-icon">✓</div>
+            <div><strong>Sports and Picnic</strong> — Holistic development</div>
+          </div>
+        </div>
+        <a href="{{ url_for('register') }}" class="btn-primary mt-lg">Join Today →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="cta-band">
+  <div class="container cta-inner">
+    <div>
+      <h2>Ready to start your journey?</h2>
+      <p>Special discount offers — Hurry up, enrol your seat today!</p>
+    </div>
+    <div class="cta-actions">
+      <a href="{{ url_for('contact') }}" class="btn-cta-outline">📞 Contact Us</a>
+      <a href="{{ url_for('register') }}" class="btn-cta-fill">Enrol Now</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
